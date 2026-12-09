@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<!-- Layer CMS template adapted from theRockAkash/myPortfolio, main:
+     blog/clean-architecture-android/index.html (b4e1aaf3811416358eea001d7226a0b3ea10bc08)
+     Original relative assets assume blog/<slug>/index.html.
+     Embedded original style rules allow a disk/Layer preview without shared.css.
+     The data-layer-example navigation and footer are noninteractive preview copies;
+     the original shared.js injects the real navigation/footer on the published site.
+     Optional breadcrumb_label is the existing short breadcrumb, not a new section.
+     Canonical and article-specific social metadata are omitted for reuse. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-layer-field="seo-title">Flutter Responsive Design: Mobile to Desktop Tutorial</title>
+<meta name="description" data-layer-field="description" content="Build a responsive Flutter dashboard with LayoutBuilder, MediaQuery, Material 3 navigation, reusable breakpoints and widget tests. No extra packages required.">
+<meta name="author" content="Akash Verma">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/shared.layer-f2b640936dd353746cf9c1f9807e0d728d3b481fd52df12b254edb42af9af017.css">
+<style data-layer-blog-css>
+/* Original shared.css rules used by the published article and site chrome. */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden;transition:background .6s cubic-bezier(.16,1,.3,1),color .5s}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+ul{list-style:none}
+:root,body.android-dark{
+  --primary:#3DDC84;--primary-dim:#2bb36a;--primary-glow:rgba(61,220,132,.14);
+  --secondary:#00BCD4;--accent:#7C4DFF;
+  --bg:#0b0d0f;--bg-card:#131619;--bg-elevated:#1a1d21;--bg-glass:rgba(61,220,132,.03);
+  --text:#e4e8ec;--text-muted:#8a929c;--text-dim:#555e6a;
+  --border:rgba(255,255,255,.07);--border-hover:rgba(61,220,132,.22);
+  --gradient:linear-gradient(135deg,#3DDC84 0%,#00E5A0 40%,#00BCD4 100%);
+  --gradient-accent:linear-gradient(135deg,#3DDC84,#7C4DFF);
+  --shadow-card:0 8px 40px rgba(0,0,0,.35);--shadow-glow:0 0 80px rgba(61,220,132,.1);
+  --nav-bg:rgba(11,13,15,.8);--watermark-opacity:.025;
+}
+body.android-light{
+  --primary:#1a8a4a;--primary-dim:#126b38;--primary-glow:rgba(26,138,74,.1);
+  --secondary:#007c8a;--accent:#5e35b1;
+  --bg:#f5f6f8;--bg-card:#ffffff;--bg-elevated:#eceef1;--bg-glass:rgba(26,138,74,.03);
+  --text:#111820;--text-muted:#4d5563;--text-dim:#8a929e;
+  --border:rgba(0,0,0,.08);--border-hover:rgba(26,138,74,.22);
+  --gradient:linear-gradient(135deg,#1a8a4a 0%,#007c8a 40%,#5e35b1 100%);
+  --gradient-accent:linear-gradient(135deg,#1a8a4a,#5e35b1);
+  --shadow-card:0 8px 40px rgba(0,0,0,.06);--shadow-glow:0 0 60px rgba(26,138,74,.06);
+  --nav-bg:rgba(245,246,248,.85);--watermark-opacity:.035;
+}
+body.flutter-dark{
+  --primary:#027DFD;--primary-dim:#0260c4;--primary-glow:rgba(2,125,253,.14);
+  --secondary:#13B9FD;--accent:#54C5F8;
+  --bg:#0b0d10;--bg-card:#131619;--bg-elevated:#1a1d22;--bg-glass:rgba(2,125,253,.03);
+  --text:#e4e8ed;--text-muted:#8a92a0;--text-dim:#555e6e;
+  --border:rgba(255,255,255,.07);--border-hover:rgba(2,125,253,.22);
+  --gradient:linear-gradient(135deg,#027DFD 0%,#13B9FD 40%,#54C5F8 100%);
+  --gradient-accent:linear-gradient(135deg,#027DFD,#54C5F8);
+  --shadow-card:0 8px 40px rgba(0,0,0,.35);--shadow-glow:0 0 80px rgba(2,125,253,.1);
+  --nav-bg:rgba(11,13,16,.8);--watermark-opacity:.025;
+}
+body.flutter-light{
+  --primary:#0553B1;--primary-dim:#03396b;--primary-glow:rgba(5,83,177,.1);
+  --secondary:#0288d1;--accent:#13B9FD;
+  --bg:#f5f6f8;--bg-card:#ffffff;--bg-elevated:#eceef1;--bg-glass:rgba(5,83,177,.03);
+  --text:#111820;--text-muted:#4d5563;--text-dim:#8a929e;
+  --border:rgba(0,0,0,.08);--border-hover:rgba(5,83,177,.22);
+  --gradient:linear-gradient(135deg,#0553B1 0%,#0288d1 40%,#13B9FD 100%);
+  --gradient-accent:linear-gradient(135deg,#0553B1,#13B9FD);
+  --shadow-card:0 8px 40px rgba(0,0,0,.06);--shadow-glow:0 0 60px rgba(5,83,177,.06);
+  --nav-bg:rgba(245,246,248,.85);--watermark-opacity:.035;
+}
+body{background:var(--bg);color:var(--text)}
+::selection{background:var(--primary-glow);color:var(--text)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:4px;opacity:.4}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:12px 28px;background:var(--nav-bg);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--border);transition:all .4s cubic-bezier(.16,1,.3,1)}
+.nav-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:'Urbanist',sans-serif;font-size:24px;font-weight:800;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.02em}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{font-size:14px;font-weight:500;color:var(--text-muted);padding:8px 16px;border-radius:8px;transition:color .25s,background .25s}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--bg-glass)}
+.nav-controls{display:flex;align-items:center;gap:8px}
+.expertise-toggle{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg-card);position:relative}
+.expertise-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--text-dim);transition:all .35s;text-transform:uppercase;position:relative;z-index:1}
+.expertise-btn.active{color:var(--primary)}
+.expertise-btn+.expertise-btn{border-left:1px solid var(--border)}
+.expertise-slider{position:absolute;top:2px;left:2px;width:calc(50% - 2px);height:calc(100% - 4px);background:var(--bg-glass);border:1px solid var(--border-hover);border-radius:10px;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.expertise-toggle[data-active="flutter"] .expertise-slider{transform:translateX(100%)}
+.theme-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:all .3s}
+.theme-btn:hover{border-color:var(--border-hover);color:var(--text)}
+.theme-btn svg{width:18px;height:18px}
+.mobile-menu-btn{display:none;width:38px;height:38px;align-items:center;justify-content:center;color:var(--text-muted)}
+.mobile-overlay{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.mobile-overlay.open{opacity:1;pointer-events:all}
+.mobile-overlay a{font-family:'Urbanist',sans-serif;font-size:28px;font-weight:700;color:var(--text);padding:10px 32px}
+@media(max-width:900px){.nav-links{display:none}.mobile-menu-btn{display:flex}}
+@media(max-width:540px){.expertise-btn span.label{display:none}}
+.footer{padding:36px 28px;border-top:1px solid var(--border);text-align:center}
+.footer p{font-size:13px;color:var(--text-dim)}
+.page-hero{padding:140px 28px 60px;position:relative;overflow:hidden}
+.page-hero-inner{max-width:860px;margin:0 auto}
+.page-breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:24px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text-dim)}
+.page-breadcrumb a{color:var(--primary);transition:opacity .2s}
+.page-breadcrumb a:hover{opacity:.7}
+.page-breadcrumb .sep{opacity:.3}
+.page-hero-badge{display:inline-block;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--primary);background:var(--primary-glow);padding:5px 14px;border-radius:8px;margin-bottom:18px}
+.page-hero h1{font-family:'Urbanist',sans-serif;font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.15;color:var(--text);margin-bottom:18px}
+.page-hero-desc{font-size:clamp(15px,2vw,18px);color:var(--text-muted);line-height:1.75;max-width:680px}
+.page-hero-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.page-hero-meta-item{font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:6px}
+.page-hero-meta-item svg{width:16px;height:16px;color:var(--primary)}
+.article-wrap{max-width:860px;margin:0 auto;padding:0 28px 100px}
+.article-wrap h2{font-family:'Urbanist',sans-serif;font-size:clamp(22px,3.5vw,30px);font-weight:800;letter-spacing:-.02em;color:var(--text);margin:48px 0 18px;line-height:1.2}
+.article-wrap h3{font-family:'Urbanist',sans-serif;font-size:clamp(18px,2.5vw,22px);font-weight:700;color:var(--text);margin:36px 0 14px;line-height:1.3}
+.article-wrap p{font-size:16px;color:var(--text-muted);line-height:1.8;margin-bottom:20px}
+.article-wrap ul,.article-wrap ol{margin:0 0 24px 20px}
+.article-wrap li{font-size:15px;color:var(--text-muted);line-height:1.8;padding:4px 0 4px 8px;position:relative}
+.article-wrap ul li{list-style:none}
+.article-wrap ul li::before{content:'';position:absolute;left:-12px;top:14px;width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.article-wrap ol li{list-style:decimal;list-style-position:outside}
+.article-wrap blockquote{margin:28px 0;padding:20px 24px;border-left:3px solid var(--primary);background:var(--bg-glass);border-radius:0 12px 12px 0;font-size:16px;color:var(--text);font-style:italic;line-height:1.7}
+.article-wrap code{font-family:'Space Mono',monospace;font-size:13px;background:var(--bg-elevated);color:var(--primary);padding:2px 8px;border-radius:6px;border:1px solid var(--border)}
+.article-wrap pre{margin:24px 0;padding:24px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border);overflow-x:auto}
+.article-wrap pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.7;color:var(--text)}
+.article-wrap strong{color:var(--text);font-weight:600}
+.article-wrap a{color:var(--primary);border-bottom:1px solid var(--primary-glow);transition:border-color .2s}
+.article-wrap a:hover{border-color:var(--primary)}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.tag{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;padding:5px 12px;border-radius:8px;background:var(--bg-elevated);color:var(--text-dim);border:1px solid var(--border);transition:all .25s}
+.related-section{max-width:860px;margin:0 auto;padding:0 28px 80px}
+.related-title{font-family:'Urbanist',sans-serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:24px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.related-card{padding:22px;border-radius:14px;border:1px solid var(--border);background:var(--bg-card);transition:all .3s}
+.related-card:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+.related-card-badge{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:block}
+.related-card h4{font-family:'Urbanist',sans-serif;font-size:15px;font-weight:700;color:var(--text);line-height:1.35}
+/* Layer adapters only: preserve original appearance when values are replaced. */
+.layer-preview-chrome{pointer-events:none}
+body:has(> .nav:not(.layer-preview-chrome)) > .layer-preview-chrome{display:none}
+body [data-layer-field]:empty,body [data-layer-card-field]:empty{display:none}
+.page-hero-meta-item:not(:has([data-layer-field]:not(:empty))),.page-hero-meta:not(:has([data-layer-field]:not(:empty))){display:none}
+.page-breadcrumb .sep:last-of-type:has(+ [data-layer-field]:empty){display:none}
+.page-breadcrumb [data-layer-field] p{font:inherit;margin:0;color:inherit}
+.page-breadcrumb [data-layer-field] :is(h2,h3,h4){display:none}
+.page-hero-meta-item :is(p,time){font:inherit;margin:0;color:inherit}
+.article-wrap .tag-row .tag-list{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.article-wrap .tag-row .tag-list li{list-style:none;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;line-height:normal;padding:5px 12px;border-radius:8px;background:var(--bg-elevated);color:var(--text-dim);border:1px solid var(--border);transition:all .25s}
+.article-wrap .tag-row .tag-list li::before{display:none}
+/* Additional rich-text elements not present in this example article. */
+.article-wrap [data-layer-field="body"] :is(h4,h5,h6){font-family:'Urbanist',sans-serif;font-weight:700;color:var(--text);margin:28px 0 12px;line-height:1.3}
+.article-wrap [data-layer-field="body"] blockquote p{font:inherit;color:inherit;margin:0 0 12px}
+.article-wrap [data-layer-field="body"] blockquote p:last-child{margin-bottom:0}
+.article-wrap [data-layer-field="body"] img{max-width:100%;height:auto;border-radius:14px}
+.article-wrap [data-layer-field="body"] figure{margin:24px 0}
+.article-wrap [data-layer-field="body"] figcaption{font-size:13px;color:var(--text-dim);margin-top:10px}
+.article-wrap [data-layer-field="body"] hr{border:0;border-top:1px solid var(--border);margin:32px 0}
+.article-wrap [data-layer-field="body"] .layer-table-scroll{overflow-x:auto;margin:24px 0;border:1px solid var(--border);border-radius:14px}
+.article-wrap [data-layer-field="body"] table{border-collapse:collapse;width:100%;font-size:14px;color:var(--text-muted)}
+.article-wrap [data-layer-field="body"] :is(th,td){text-align:left;padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+.article-wrap [data-layer-field="body"] th{background:var(--bg-card);color:var(--text);font-weight:700}
+.article-wrap [data-layer-field="body"] code{overflow-wrap:anywhere}
+.article-wrap [data-layer-field="body"] pre code{overflow-wrap:normal}
+</style>
+<link rel="canonical" href="https://akash.cloudemy.in/blog/flutter-responsive-design/"><style data-layer-base-style>
+:where(.layer-table-scroll) { max-width: 100%; overflow-x: auto; margin-block: 1.75rem; }
+:where(.layer-table-scroll) table { width: 100%; border-collapse: collapse; }
+:where(.layer-table-scroll) :is(th, td) { padding: .7em .9em; text-align: start; vertical-align: top; border-block-end: 1px solid var(--border, #80808055); }
+:where(.layer-table-scroll) th { font-weight: 650; background: var(--bg-card, #80808018); }
+:where([data-layer-field="body"]) hr { border: 0; border-top: 1px solid var(--border, #80808065); margin-block: 2rem; }
+.blog-related ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.8rem; list-style:none; padding:0; }
+.blog-related li { list-style:none; margin:0; }
+.blog-related li::before { content:none; }
+.blog-related a { display:block; padding:.9rem; border:1px solid var(--border,#80808055); border-radius:.65rem; color:var(--primary,currentColor); }
+p.blog-reading-time:not(:empty) { margin-block: .65rem; font-size: .875em; color: var(--text-muted, currentColor); }
+:where([data-layer-field="readingTime"], [data-layer-field="category"], [data-layer-field="author"], [data-layer-field="faq"], [data-layer-field="related"], [data-layer-field="tags"], [data-layer-field="cta"], [data-layer-field="modules"], [data-layer-field^="custom:"]):empty { display: none; }
+[data-layer-blog]:has([data-layer-field="faq"]:not(:empty), [data-layer-field="related"]:not(:empty), [data-layer-field="modules"]:not(:empty), [data-layer-field="cta"]:not(:empty)) [data-layer-field="body"] { padding-block-end: 1rem; }
+[data-layer-blog] :is([data-layer-field="faq"], [data-layer-field="related"], [data-layer-field="modules"], [data-layer-field="cta"]):not(:empty) { padding-block-start: 1.5rem; border-block-start: 1px solid var(--border, #80808055); }
+</style><style data-layer-field-css></style></head>
+<body class="android-dark">
+<script src="../../js/shared.js"></script>
+<script>injectNav('blog');</script>
+<!-- Preview only. The real site navigation is injected by the original script. -->
+
+
+<header class="page-hero">
+  <div class="page-hero-inner">
+    <div class="page-breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="../">Blog</a><span class="sep">/</span><div data-layer-field="custom:breadcrumb_label" data-layer-field-type="text" data-layer-field-label="Short breadcrumb"></div></div>
+    <span class="page-hero-badge" data-layer-field="category">General</span>
+    <h1 data-layer-field="title">Flutter Responsive Design: Build a Dashboard for Mobile, Tablet and Desktop</h1>
+    <p class="page-hero-desc" data-layer-field="summary">Build a responsive Flutter dashboard with LayoutBuilder, MediaQuery, Material 3 navigation, reusable breakpoints and widget tests. No extra packages required.</p>
+    <div class="page-hero-meta">
+      <span class="page-hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-layer-field="publicationDate"></span></span>
+      <span class="page-hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span data-layer-field="readingTime">9 min read</span></span>
+    </div>
+  </div>
+</header>
+<article class="article-wrap">
+  <div data-layer-field="body"><p>A Flutter app can run on Android, iOS, the web and desktop from a single codebase. That does not mean a single fixed layout will work everywhere. A dashboard that fits a 390-pixel-wide phone may waste most of a desktop window, while a desktop-first layout can overflow on a small phone.</p>
+<p>The solution is not to multiply every size by the screen width. It is to make layout decisions at the right level: choose navigation based on window size, arrange content based on the space its parent provides, and let text and controls grow naturally.</p>
+<p>In this Flutter responsive design tutorial, we will build a Material 3 dashboard with adaptive navigation, responsive metric cards and automated tests. Everything uses Flutter's built-in widgets, with no third-party responsive layout packages.</p>
+<h2>What we will build</h2>
+<p>The sample dashboard has three destinations (Overview, Orders and Settings), four metric cards and a recent activity section. Its structure adapts as follows:</p>
+<p>Available window width (logical pixels) Navigation Dashboard content Below 600 Bottom navigation bar Single column on typical phones 600–839 Compact navigation rail Cards wrap according to remaining width 840–1199 Extended navigation rail Multiple card columns when space permits 1200 and above Extended navigation rail Bounded content width; up to four card columns</p>
+<p>The exact card count depends on the dashboard's own available width, not the total window width. That distinction matters when sidebars consume space.</p>
+<h2>1. Understand Flutter's layout constraints</h2>
+<p>Flutter layout follows a simple contract: a parent supplies constraints, the child selects a permitted size, and the parent positions it. A child cannot assume that it owns the entire screen.</p>
+<p>Consider a desktop window that is 1000 logical pixels wide. If a navigation rail occupies 240 pixels, the dashboard has only 760 pixels before padding. A card that uses the full window width for its calculations can select a layout that no longer fits.</p>
+<p>This is why Flutter provides two complementary tools.</p>
+<h3>LayoutBuilder vs MediaQuery</h3>
+<p>MediaQuery.sizeOf(context) LayoutBuilder Measures Application view size Constraints supplied by the parent Best for Window-level navigation and layout decisions Reusable cards, forms, grids and panels Responds to Changes in view size Changes in local layout constraints</p>
+<p>Use <code>MediaQuery.sizeOf(context)</code> when deciding whether the application should show bottom navigation or a rail. Use <code>LayoutBuilder</code> when a widget needs to fit inside a specific region, such as a dashboard panel or dialog.</p>
+<p>Both measurements use logical pixels. A high-density display does not require you to manually multiply widths by device pixel ratio.</p>
+<p>For background reading, see Flutter's <a href="https://docs.flutter.dev/ui/adaptive-responsive">adaptive and responsive design documentation</a> and <a href="https://api.flutter.dev/flutter/widgets/LayoutBuilder-class.html">LayoutBuilder API</a>.</p>
+<h2>2. Create the project</h2>
+<p>Make sure Flutter is installed, then run:</p>
+<pre><code>flutter create responsive_dashboard
+cd responsive_dashboard
+flutter run -d chrome
+</code></pre>
+<p>The web target is useful because you can resize the browser window while observing the interface. You can also run the same project on an Android emulator, iOS simulator or supported desktop target.</p>
+<p>For a real application, you can separate the implementation into these files:</p>
+<pre><code>lib/
+  main.dart
+  layout/
+    breakpoints.dart
+    adaptive_shell.dart
+  features/
+    dashboard/
+      dashboard_page.dart
+      metric_card.dart
+</code></pre>
+<p>To keep this tutorial easy to reproduce, the complete sample below can live in <code>lib/main.dart</code>.</p>
+<h2>3. Define layout breakpoints</h2>
+<p>A breakpoint is a width at which an interface changes its structure. It should reflect the minimum space required by the content, not the name of a device.</p>
+<pre><code>class Breakpoints {
+  static const double compact = 600;
+  static const double expanded = 840;
+  static const double large = 1200;
+}
+</code></pre>
+<p>The 600 and 840 logical-pixel thresholds are useful starting points for Material-style interfaces. The 1200 threshold is an application-specific choice for additional spacing. Adjust these values when your navigation labels, localization or content require more space.</p>
+<p>Avoid device checks such as <code>Platform.isAndroid</code> to choose a mobile layout. Android tablets and resizable desktop windows can offer the same width, and both should receive a layout that fits.</p>
+<h2>4. Build an adaptive application shell</h2>
+<p>Keep the selected destination in one stateful widget. The navigation controls can change without resetting that selection.</p>
+<p>On a compact window, use <code>NavigationBar</code>. On wider windows, switch to <code>NavigationRail</code>. An extended rail makes labels visible when there is enough room.</p>
+<p>One additional detail is important: keep the content at a stable position in the widget tree when switching navigation modes. The example uses a consistent <code>Row</code> with an optional rail slot and an <code>IndexedStack</code> for the destination pages. This preserves page state during navigation and window resizing for this sample.</p>
+<h2>5. Build responsive dashboard cards</h2>
+<p>A fixed cross-axis count selected from the full screen width is fragile. Instead, calculate the number of cards that can fit within the dashboard itself.</p>
+<p>With a preferred minimum card width of 240 and a 16-pixel gap:</p>
+<pre><code>final columns = ((availableWidth + 16) / (240 + 16))
+    .floor()
+    .clamp(1, 4)
+    .toInt();
+final cardWidth = (availableWidth - (columns - 1) * 16) / columns;
+</code></pre>
+<p>If there is less than 240 pixels available, the layout falls back to one card that fits the available width. Using a <code>Wrap</code> with natural-height cards also avoids the fixed-height assumptions that often cause text overflow when accessibility font sizes increase.</p>
+<p>For a large or unbounded collection, use a lazy grid or sliver instead of <code>Wrap</code>. Four dashboard metrics do not need lazy construction.</p>
+<h2>6. Complete Flutter responsive dashboard example</h2>
+<p>Replace <code>lib/main.dart</code> with the following code. It includes the shell, adaptive navigation, responsive metric cards and sample activity data. The numbers are illustrative, not real business metrics.</p>
+<pre><code>import 'package:flutter/material.dart';
+
+void main() =&gt; runApp(const DashboardApp());
+
+class Breakpoints {
+  static const double compact = 600;
+  static const double expanded = 840;
+  static const double large = 1200;
+}
+
+class DashboardApp extends StatelessWidget {
+  const DashboardApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Responsive Dashboard',
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: Colors.indigo,
+      ),
+      home: const AdaptiveShell(),
+    );
+  }
+}
+
+class AdaptiveShell extends StatefulWidget {
+  const AdaptiveShell({super.key});
+
+  @override
+  State&lt;AdaptiveShell&gt; createState() =&gt; _AdaptiveShellState();
+}
+
+class _AdaptiveShellState extends State&lt;AdaptiveShell&gt; {
+  int selectedIndex = 0;
+
+  static const labels = ['Overview', 'Orders', 'Settings'];
+  static const icons = [
+    Icons.dashboard_outlined,
+    Icons.receipt_long_outlined,
+    Icons.settings_outlined,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width &lt; Breakpoints.compact;
+    final extended = width &gt;= Breakpoints.expanded;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(labels[selectedIndex])),
+      bottomNavigationBar: compact
+          ? NavigationBar(
+              selectedIndex: selectedIndex,
+              onDestinationSelected: (index) {
+                setState(() =&gt; selectedIndex = index);
+              },
+              destinations: [
+                for (var i = 0; i &lt; labels.length; i++)
+                  NavigationDestination(
+                    icon: Icon(icons[i]), label: labels[i],
+                  ),
+              ],
+            )
+          : null,
+      body: SafeArea(
+        top: false,
+        bottom: !compact,
+        child: Row(
+          children: [
+            // Keep the content in the same slot when navigation changes.
+            compact
+                ? const SizedBox.shrink()
+                : NavigationRail(
+                    extended: extended,
+                    scrollable: true,
+                    selectedIndex: selectedIndex,
+                    onDestinationSelected: (index) {
+                      setState(() =&gt; selectedIndex = index);
+                    },
+                    destinations: [
+                      for (var i = 0; i &lt; labels.length; i++)
+                        NavigationRailDestination(
+                          icon: Icon(icons[i]),
+                          label: Text(labels[i]),
+                        ),
+                    ],
+                  ),
+            Expanded(
+              child: IndexedStack(
+                index: selectedIndex,
+                children: const [
+                  DashboardPage(),
+                  Center(child: Text('Orders page')),
+                  Center(child: Text('Settings page')),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class DashboardPage extends StatelessWidget {
+  const DashboardPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final padding = width &gt;= Breakpoints.large ? 32.0 : 16.0;
+    final textTheme = Theme.of(context).textTheme;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(padding),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1280),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Business overview', style: textTheme.headlineSmall),
+              const SizedBox(height: 8),
+              Text('Monitor your daily business activity.',
+                  style: textTheme.bodyMedium),
+              const SizedBox(height: 24),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  const gap = 16.0;
+                  const preferredMinWidth = 240.0;
+                  final width = constraints.maxWidth;
+                  final columns = ((width + gap) /
+                          (preferredMinWidth + gap))
+                      .floor()
+                      .clamp(1, 4)
+                      .toInt();
+                  final cardWidth = (width - (columns - 1) * gap) /
+                      columns;
+
+                  const metrics = [
+                    MetricCard('Revenue', '₹48,500', Icons.payments_outlined),
+                    MetricCard('Orders', '128', Icons.shopping_bag_outlined),
+                    MetricCard('Customers', '96', Icons.people_outline),
+                    MetricCard('Average order', '₹379', Icons.insights_outlined),
+                  ];
+
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      for (var i = 0; i &lt; metrics.length; i++)
+                        SizedBox(
+                          key: ValueKey('metric-$i'),
+                          width: cardWidth,
+                          child: metrics[i],
+                        ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 32),
+              Text('Recent activity', style: textTheme.titleLarge),
+              const SizedBox(height: 12),
+              const Card(
+                margin: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(Icons.check_circle_outline),
+                      title: Text('Order #1042 completed'),
+                      subtitle: Text('Sample activity · Just now'),
+                    ),
+                    Divider(height: 1),
+                    ListTile(
+                      leading: Icon(Icons.person_add_outlined),
+                      title: Text('New customer registered'),
+                      subtitle: Text('Sample activity · 15 minutes ago'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class MetricCard extends StatelessWidget {
+  const MetricCard(this.label, this.value, this.icon, {super.key});
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: theme.colorScheme.primary),
+            const SizedBox(height: 12),
+            Text(label, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 4),
+            Text(value, style: theme.textTheme.headlineSmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+</code></pre>
+<p>Run the application and resize its window. At phone widths, the navigation stays at the bottom. Once the window reaches 600 logical pixels, a rail appears on the left. At 840, it expands to show labels. The metric cards rearrange independently as their own content area changes.</p>
+<h3>Why the dashboard content has a maximum width</h3>
+<p>On a large monitor, stretching cards and paragraphs indefinitely does not necessarily improve usability. <code>ConstrainedBox</code> limits the content area to 1280 logical pixels, while still letting it shrink on smaller windows. This is a design decision for this sample, not a Flutter requirement.</p>
+<h2>7. Prevent common responsive layout errors</h2>
+<h3>RenderFlex overflowed by pixels</h3>
+<p>A common Flutter layout failure occurs when a <code>Row</code> contains more content than its available width. For example, a long title and a trailing icon may not fit together.</p>
+<pre><code>// Fragile when the title is long.
+Row(
+  children: [
+    Text(productName),
+    const Icon(Icons.chevron_right),
+  ],
+)
+</code></pre>
+<p>Give the title a finite share of the available space:</p>
+<pre><code>Row(
+  children: [
+    Expanded(child: Text(productName)),
+    const SizedBox(width: 8),
+    const Icon(Icons.chevron_right),
+  ],
+)
+</code></pre>
+<p>If multiple buttons or tags should flow onto another line, use <code>Wrap</code> rather than trying to squeeze all of them into a <code>Row</code>.</p>
+<h3>Expanded inside a scroll view</h3>
+<p>A vertical <code>SingleChildScrollView</code> gives its child unbounded space along the vertical axis. An <code>Expanded</code> inside a nested <code>Column</code> cannot calculate how to divide infinite remaining height. Use natural-height children, a bounded layout or an appropriate sliver structure instead.</p>
+<h3>Fixed card heights and text scaling</h3>
+<p>Avoid specifying a fixed height when cards contain dynamic text. Longer translations, larger accessibility font settings and different font metrics can require more space. Let text wrap and verify the actual layout with accessibility settings enabled.</p>
+<h3>Screen percentages everywhere</h3>
+<p>A card that is always 40% of the view width can become too narrow on phones and unnecessarily wide on desktops. Prefer constraints, maximum widths and layout changes over global scaling rules.</p>
+<p>For more troubleshooting examples, see Flutter's <a href="https://docs.flutter.dev/testing/common-errors">common errors guide</a>.</p>
+<h2>8. Add responsive widget tests</h2>
+<p>Visual inspection is useful, but automated tests can catch regressions at the exact widths where navigation changes. Replace the generated <code>test/widget_test.dart</code> with the following:</p>
+<pre><code>import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:responsive_dashboard/main.dart';
+
+void main() {
+  for (final width in [320.0, 390.0, 599.0, 600.0, 839.0,
+    840.0, 1024.0, 1440.0]) {
+    testWidgets('Navigation adapts at width $width', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 900);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(const DashboardApp());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NavigationBar),
+          width &lt; 600 ? findsOneWidget : findsNothing);
+      expect(find.byType(NavigationRail),
+          width &gt;= 600 ? findsOneWidget : findsNothing);
+      if (width &gt;= 600) {
+        final rail = tester.widget&lt;NavigationRail&gt;(
+          find.byType(NavigationRail),
+        );
+        expect(rail.extended, width &gt;= 840);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Selection survives a change in window size', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const DashboardApp());
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Orders'));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(1024, 900);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Orders page'), findsOneWidget);
+    final rail = tester.widget&lt;NavigationRail&gt;(find.byType(NavigationRail));
+    expect(rail.selectedIndex, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Cards reflow as available space increases', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const DashboardApp());
+    final first = find.byKey(const ValueKey('metric-0'));
+    final second = find.byKey(const ValueKey('metric-1'));
+    expect(tester.getTopLeft(second).dy,
+        greaterThan(tester.getTopLeft(first).dy));
+
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(second).dy, tester.getTopLeft(first).dy);
+    expect(tester.getTopLeft(second).dx,
+        greaterThan(tester.getTopLeft(first).dx));
+    expect(tester.takeException(), isNull);
+  });
+}
+</code></pre>
+<p>Run the tests:</p>
+<pre><code>flutter analyze
+flutter test
+</code></pre>
+<p>These tests are designed to check breakpoint boundaries, selection retention, layout exceptions and card reflow. Setting the test device pixel ratio to 1 makes the supplied physical size equal to the logical size for these cases. The Flutter test APIs also allow you to reset the view configuration after each test.</p>
+<p>Before shipping, extend the suite to cover short landscape windows, larger text sizes, right-to-left languages, keyboard visibility and real device safe areas. The sample is a layout tutorial, not a complete production dashboard.</p>
+<h2>9. Responsive Flutter production checklist</h2>
+<ul>
+<li>Use window width for application-wide navigation decisions.</li>
+<li>Use local constraints for reusable components and content grids.</li>
+<li>Keep navigation selection and business logic separate from the layout.</li>
+<li>Check widths immediately below and above every breakpoint.</li>
+<li>Avoid rigid dimensions for dynamic text and controls.</li>
+<li>Test keyboard navigation, focus indicators and mouse interaction on desktop and web.</li>
+<li>Test accessibility text scaling and long translations.</li>
+<li>Use lazy lists or slivers for large datasets.</li>
+<li>Check resizing, split-screen modes and landscape orientations.</li>
+<li>Profile expensive screens using Flutter DevTools instead of assuming responsiveness implies good performance.</li>
+</ul>
+<h2>Frequently asked questions</h2>
+<h3>How do I make a Flutter app responsive on different screen sizes?</h3>
+<p>Use <code>MediaQuery.sizeOf</code> for view-wide decisions and <code>LayoutBuilder</code> for components that respond to parent constraints. Combine those tools with flexible widgets, content-driven breakpoints and maximum widths. Test actual layouts at multiple widths instead of relying only on a device emulator preset.</p>
+<h3>What is the difference between LayoutBuilder and MediaQuery in Flutter?</h3>
+<p><code>MediaQuery</code> provides information about the app's view and its environment. <code>LayoutBuilder</code> receives the constraints that a parent passes to a widget. A narrow panel inside a wide desktop window is a good example of when local constraints matter more than the view width.</p>
+<h3>What are the best Flutter responsive breakpoints?</h3>
+<p>600 and 840 logical pixels are useful initial thresholds for compact, medium and expanded layouts. Additional breakpoints depend on your content. There is no universal set of widths that works for every application.</p>
+<h3>Do I need flutter_screenutil or another responsive layout package?</h3>
+<p>No. Flutter's built-in layout widgets can implement responsive interfaces without extra dependencies. A package may be helpful when a team needs standardized design tokens or shared sizing conventions, but it does not replace understanding layout constraints.</p>
+<h3>How can I fix RenderFlex overflow in Flutter?</h3>
+<p>Identify which axis overflows and which children consume too much space. In bounded rows, <code>Expanded</code> or <code>Flexible</code> can give text a finite width. For groups of controls, <code>Wrap</code> may be better. Use scrolling when the content is genuinely longer than the viewport, not as a blanket workaround.</p>
+<h3>Is Flutter responsive design the same as adaptive design?</h3>
+<p>Responsive design changes how content fits in available space. Adaptive design also changes interaction patterns and components, such as using a navigation rail instead of a bottom bar. A cross-platform application often needs both.</p>
+<h2>Conclusion</h2>
+<p>The most reliable Flutter responsive design strategy starts with the space that is actually available. Use window-level breakpoints for application structure, local constraints for content, and natural sizing for text. Keep the application's state independent of the visual layout so resizing a window does not become a disruptive navigation event.</p>
+<p>The dashboard in this tutorial demonstrates that approach without relying on extra packages. You can apply the same architecture to admin panels, POS applications, e-commerce dashboards and other multi-platform interfaces.</p>
+<p>If you are building a Flutter application that needs to work across mobile, tablet and desktop, <a href="https://akash.cloudemy.in/#contact">get in touch</a> to discuss the architecture and implementation.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="https://docs.flutter.dev/ui/adaptive-responsive">Flutter adaptive and responsive design</a></li>
+<li><a href="https://docs.flutter.dev/learn/pathway/tutorial/adaptive-layout">Flutter adaptive layout tutorial</a></li>
+<li><a href="https://docs.flutter.dev/testing/common-errors">Flutter common errors</a></li>
+<li><a href="https://api.flutter.dev/flutter/flutter_test/TestFlutterView-class.html">TestFlutterView API</a></li>
+</ul>
+</div>
+  <div class="tag-row" data-layer-field="tags"><ul class="tag-list" aria-label="Article tags"><li>Flutter</li><li>Dart</li><li>Responsive UI</li><li>LayoutBuilder</li><li>Material 3</li><li>Widget Testing</li></ul></div>
+</article>
+<div class="related-section" data-layer-field="related"></div>
+</body>
+</html>
